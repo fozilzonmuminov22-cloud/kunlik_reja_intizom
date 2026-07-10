@@ -603,109 +603,6 @@
   }
   .dl-opt.active{background:var(--clay);border-color:var(--clay);color:#fff;}
   .dl-opt:hover:not(.active){border-color:var(--brass);color:var(--paper);}
-  .dl-opt.locked{opacity:.4;cursor:default;pointer-events:none;}
-
-  .deadline-locked-note{
-    display:flex;
-    align-items:center;
-    gap:8px;
-    background:rgba(92,131,104,.18);
-    border:1px solid var(--sage);
-    color:#cfe6d8;
-    font-size:12.5px;
-    border-radius:6px;
-    padding:8px 14px;
-    margin:0 0 18px;
-  }
-
-  .btn-leaderboard{
-    display:flex;
-    align-items:center;
-    justify-content:center;
-    gap:8px;
-    width:100%;
-    padding:13px;
-    border:none;
-    border-radius:6px;
-    background:linear-gradient(120deg,var(--clay),#c9694f);
-    color:#fff;
-    font-family:'Inter',sans-serif;
-    font-size:13.5px;
-    font-weight:600;
-    cursor:pointer;
-    transition:transform .15s, box-shadow .2s, opacity .2s;
-    box-shadow:0 8px 20px rgba(181,83,60,.22);
-  }
-  .btn-leaderboard:hover:not(:disabled){transform:translateY(-1px);}
-  .btn-leaderboard:disabled{
-    opacity:.35;
-    cursor:not-allowed;
-    box-shadow:none;
-    background:var(--line-on-dark);
-  }
-
-  .lb-title{
-    font-family:'Fraunces',serif;
-    font-size:19px;
-    font-weight:600;
-    color:var(--paper);
-    margin:0 0 4px;
-  }
-  .lb-sub{font-size:13px;color:var(--muted);margin:0 0 18px;line-height:1.5;}
-  .lb-my-rank{
-    display:flex;
-    align-items:center;
-    justify-content:space-between;
-    background:linear-gradient(120deg,var(--brass-dark),var(--brass));
-    color:#241708;
-    border-radius:8px;
-    padding:14px 18px;
-    margin-bottom:18px;
-    font-family:'Fraunces',serif;
-    font-weight:600;
-  }
-  .lb-my-rank .lb-my-rank-num{font-size:22px;font-family:'IBM Plex Mono',monospace;}
-  .lb-my-rank .lb-my-rank-pct{font-size:16px;font-family:'IBM Plex Mono',monospace;}
-  .lb-list{list-style:none;margin:0;padding:0;}
-  .lb-row{
-    display:flex;
-    align-items:center;
-    gap:12px;
-    padding:11px 4px;
-    border-bottom:1px solid var(--line-on-dark);
-  }
-  .lb-row:last-child{border-bottom:none;}
-  .lb-row.me{background:rgba(192,138,62,.12);border-radius:6px;padding-left:10px;padding-right:10px;}
-  .lb-rank{
-    flex-shrink:0;
-    width:26px;
-    text-align:center;
-    font-family:'IBM Plex Mono',monospace;
-    font-weight:600;
-    color:var(--muted);
-  }
-  .lb-rank.top1{color:#F2C744;}
-  .lb-rank.top2{color:#C9CDD8;}
-  .lb-rank.top3{color:#CE8946;}
-  .lb-name{flex:1;font-size:14px;color:var(--paper);min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
-  .lb-name .you-tag{font-size:11px;color:var(--brass);margin-left:6px;}
-  .lb-bar-wrap{
-    flex-shrink:0;
-    width:90px;
-    height:6px;
-    background:var(--line-on-dark);
-    border-radius:3px;
-    overflow:hidden;
-  }
-  .lb-bar-fill{height:100%;background:linear-gradient(90deg,var(--brass),var(--sage));}
-  .lb-pct{
-    flex-shrink:0;
-    width:42px;
-    text-align:right;
-    font-family:'IBM Plex Mono',monospace;
-    font-size:13px;
-    color:var(--paper);
-  }
 
   .road-wrap{position:relative;padding-top:6px;}
   .road-track{
@@ -1059,8 +956,6 @@
         <p class="panel-title">Haqiqiy muddat <small>natijaga qachon chiqasiz?</small></p>
         <div class="deadline-required-note hidden" id="deadline-required-note">⏳ Bu — majburiy qadam. Natijani qachon ko'rishni xohlaysiz? Muddatni tanlang, aks holda rejangiz kuzatilmaydi.</div>
         <div class="deadline-opts" id="deadline-opts"></div>
-        <div class="deadline-locked-note hidden" id="deadline-locked-note">🔒 Muddat tanlandi va endi o'zgartirib bo'lmaydi.</div>
-        <button class="btn-leaderboard" id="btn-leaderboard" disabled>🏆 Musobaqa — o'zingiz kabi muddat tanlaganlar bilan raqobatlashing</button>
         <div id="deadline-finite">
           <div class="road-wrap">
             <div class="road-track">
@@ -1130,22 +1025,6 @@
         <div class="stat-num" id="stat-perfect">0</div>
         <div class="stat-label">100% bajarilgan kunlar</div>
       </div>
-    </div>
-  </div>
-</div>
-
-<div id="leaderboard-overlay" class="modal-overlay hidden">
-  <div class="modal-card">
-    <button class="modal-close" id="leaderboard-close" aria-label="Yopish">✕</button>
-    <p class="modal-brandmark">Musobaqa</p>
-    <p class="lb-title" id="lb-title">—</p>
-    <p class="lb-sub" id="lb-sub">O'sha muddatni tanlagan boshqa foydalanuvchilarning o'rtacha bajarilish foizi.</p>
-
-    <div class="lb-my-rank" id="lb-my-rank"></div>
-
-    <div id="lb-list-wrap">
-      <p class="empty-msg" id="lb-loading">Yuklanmoqda...</p>
-      <ol class="lb-list" id="lb-list"></ol>
     </div>
   </div>
 </div>
@@ -1224,112 +1103,7 @@ async function saveState(){
   }catch(e){
     console.error('Saqlashda xatolik:', e);
   }
-  updateLeaderboardEntry();
 }
-
-/* ===== Musobaqa / reyting =====
-   Faqat bir xil muddat turini tanlagan foydalanuvchilar bir-birini shu guruh ichida ko'radi.
-   Shaxsiy ma'lumot (telefon, muammo) hech qachon yuborilmaydi — faqat ism, familiya va foiz. */
-function computeMyAvgPercent(){
-  const entries = Object.values(state.history || {}).filter(e=>e.total>0);
-  if(!entries.length) return 0;
-  return Math.round(entries.reduce((s,e)=>s+(e.done/e.total*100),0)/entries.length);
-}
-async function updateLeaderboardEntry(){
-  if(!hasArtifactStorage) return; // lokal testda haqiqiy "boshqa foydalanuvchi" yo'q
-  if(!state.profile || !state.deadline) return;
-  try{
-    const key = `leaderboard:${state.deadline.type}:${state.profile.id}`;
-    const payload = JSON.stringify({
-      name: state.profile.name,
-      surname: state.profile.surname,
-      pct: computeMyAvgPercent(),
-      updatedAt: todayStr()
-    });
-    await window.storage.set(key, payload, true);
-  }catch(e){
-    console.error('Musobaqa ma\'lumotini yuborishda xatolik:', e);
-  }
-}
-async function openLeaderboard(){
-  if(!state.deadline) return;
-  const conf = DEADLINES.find(d=>d.id===state.deadline.type);
-  document.getElementById('lb-title').textContent = `${conf ? conf.label : ''} guruhi`;
-  document.getElementById('leaderboard-overlay').classList.remove('hidden');
-  document.getElementById('lb-loading').classList.remove('hidden');
-  document.getElementById('lb-list').innerHTML = '';
-  document.getElementById('lb-my-rank').innerHTML = '';
-
-  await updateLeaderboardEntry();
-
-  if(!hasArtifactStorage){
-    document.getElementById('lb-loading').textContent = "Musobaqa faqat Claude.ai'da (haqiqiy foydalanuvchilar bilan) ishlaydi. Lokal test rejimida boshqa hech kim ko'rinmaydi.";
-    return;
-  }
-
-  try{
-    const prefix = `leaderboard:${state.deadline.type}:`;
-    const listRes = await window.storage.list(prefix, true);
-    const keys = (listRes && listRes.keys) || [];
-    const rows = [];
-    for(const k of keys){
-      try{
-        const res = await window.storage.get(k, true);
-        if(res && res.value){
-          const data = JSON.parse(res.value);
-          const uid = k.slice(prefix.length);
-          rows.push({uid, ...data});
-        }
-      }catch(e){ /* o'sha yozuv o'tkazib yuboriladi */ }
-    }
-    rows.sort((a,b)=> b.pct - a.pct);
-
-    document.getElementById('lb-loading').classList.add('hidden');
-    const listEl = document.getElementById('lb-list');
-    const myUid = state.profile.id;
-    let myRank = null;
-
-    rows.forEach((r,i)=>{
-      const rank = i+1;
-      if(r.uid === myUid) myRank = rank;
-      const li = document.createElement('li');
-      li.className = 'lb-row' + (r.uid===myUid ? ' me' : '');
-      const rankCls = rank===1?'top1':rank===2?'top2':rank===3?'top3':'';
-      li.innerHTML = `
-        <span class="lb-rank ${rankCls}">${rank}</span>
-        <span class="lb-name">${escapeHtml(r.name)} ${escapeHtml(r.surname)}${r.uid===myUid ? '<span class="you-tag">(siz)</span>' : ''}</span>
-        <span class="lb-bar-wrap"><span class="lb-bar-fill" style="width:${Math.min(100,r.pct)}%"></span></span>
-        <span class="lb-pct">${r.pct}%</span>
-      `;
-      listEl.appendChild(li);
-    });
-
-    const myEl = document.getElementById('lb-my-rank');
-    if(myRank){
-      const myPct = rows.find(r=>r.uid===myUid).pct;
-      myEl.innerHTML = `
-        <span>Sizning o'rningiz</span>
-        <span class="lb-my-rank-num">${myRank} / ${rows.length}</span>
-        <span class="lb-my-rank-pct">${myPct}%</span>
-      `;
-    }
-    if(rows.length === 0){
-      listEl.innerHTML = '<p class="empty-msg">Bu guruhda hali hech kim yo\'q. Birinchi bo\'ling!</p>';
-    }
-  }catch(e){
-    console.error('Musobaqa ro\'yxatini olishda xatolik:', e);
-    document.getElementById('lb-loading').textContent = "Reytingni yuklab bo'lmadi. Birozdan so'ng qayta urinib ko'ring.";
-    document.getElementById('lb-loading').classList.remove('hidden');
-  }
-}
-function closeLeaderboard(){
-  document.getElementById('leaderboard-overlay').classList.add('hidden');
-}
-document.getElementById('btn-leaderboard').addEventListener('click', openLeaderboard);
-document.getElementById('leaderboard-close').addEventListener('click', closeLeaderboard);
-document.getElementById('leaderboard-overlay').addEventListener('click', (e)=>{
-  if(e.target.id === 'leaderboard-overlay') closeLeaderboard();
-});
 
 function validatePhone(v){
   const cleaned = v.replace(/[\s\-()]/g,'');
@@ -1403,10 +1177,7 @@ document.getElementById('btn-register').addEventListener('click', async ()=>{
   }
   if(!ok) return;
 
-  state.profile = {
-    id: (state.profile && state.profile.id) || ('u'+Date.now()+Math.random().toString(16).slice(2,8)),
-    name, surname, age:ageNum, phone: '+998'+phone.replace(/[\s\-()]/g,''), problem
-  };
+  state.profile = {name, surname, age:ageNum, phone: '+998'+phone.replace(/[\s\-()]/g,''), problem};
   await saveState();
   editingProfile = false;
   showDashboard();
@@ -1819,32 +1590,19 @@ document.getElementById('btn-templates-toggle').addEventListener('click', ()=>{
 function renderDeadlineOpts(){
   const wrap = document.getElementById('deadline-opts');
   wrap.innerHTML = '';
-  const isLocked = !!state.deadline;
   DEADLINES.forEach(d=>{
     const btn = document.createElement('button');
-    btn.className = 'dl-opt' + (state.deadline && state.deadline.type===d.id ? ' active' : '') + (isLocked ? ' locked' : '');
+    btn.className = 'dl-opt' + (state.deadline && state.deadline.type===d.id ? ' active' : '');
     btn.textContent = d.label;
-    if(!isLocked){
-      btn.addEventListener('click', async ()=>{
-        state.deadline = { type: d.id, start: todayStr() };
-        await saveState();
-        renderDeadlineOpts();
-        renderDeadlineBody();
-        updateDeadlineAttention();
-      });
-    }
+    btn.addEventListener('click', async ()=>{
+      state.deadline = { type: d.id, start: (state.deadline && state.deadline.start) || todayStr() };
+      await saveState();
+      renderDeadlineOpts();
+      renderDeadlineBody();
+      updateDeadlineAttention();
+    });
     wrap.appendChild(btn);
   });
-
-  const lockedNote = document.getElementById('deadline-locked-note');
-  const lbBtn = document.getElementById('btn-leaderboard');
-  if(isLocked){
-    lockedNote.classList.remove('hidden');
-    lbBtn.disabled = false;
-  } else {
-    lockedNote.classList.add('hidden');
-    lbBtn.disabled = true;
-  }
 }
 function updateDeadlineAttention(){
   const panel = document.getElementById('deadline-panel');
