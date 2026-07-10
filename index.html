@@ -1062,12 +1062,24 @@ function fmtDate(s){
   return d.toLocaleDateString('uz-UZ', {day:'2-digit', month:'2-digit', year:'numeric'});
 }
 
+const hasArtifactStorage = (typeof window.storage !== 'undefined' && window.storage && typeof window.storage.get === 'function');
+
 async function loadState(){
   try{
-    const res = await window.storage.get(STORAGE_KEY, false);
-    if(res && res.value){
-      state = JSON.parse(res.value);
-      if(!state.history) state.history = {};
+    if(hasArtifactStorage){
+      const res = await window.storage.get(STORAGE_KEY, false);
+      if(res && res.value){
+        state = JSON.parse(res.value);
+        if(!state.history) state.history = {};
+      }
+    } else {
+      // Claude.ai artifact muhitidan tashqarida (masalan lokal server/fayl sifatida) ochilganda —
+      // localStorage orqali saqlanadi, shunda sahifa yangilansa ham ma'lumot yo'qolmaydi.
+      const raw = window.localStorage.getItem(STORAGE_KEY);
+      if(raw){
+        state = JSON.parse(raw);
+        if(!state.history) state.history = {};
+      }
     }
   }catch(e){
     console.log('Saqlangan ma\'lumot topilmadi, yangi hisob boshlanadi.', e);
@@ -1083,7 +1095,11 @@ function updateTodayHistory(){
 async function saveState(){
   updateTodayHistory();
   try{
-    await window.storage.set(STORAGE_KEY, JSON.stringify(state), false);
+    if(hasArtifactStorage){
+      await window.storage.set(STORAGE_KEY, JSON.stringify(state), false);
+    } else {
+      window.localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+    }
   }catch(e){
     console.error('Saqlashda xatolik:', e);
   }
