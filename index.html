@@ -1,0 +1,1797 @@
+
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>REJAM — shaxsiy reja daftari</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500;9..144,600&family=Inter:wght@400;500;600&family=IBM+Plex+Mono:wght@500;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#1B2130;
+    --bg-2:#232B3D;
+    --paper:#F6F1E3;
+    --paper-line:#E4D8BE;
+    --ink:#241F18;
+    --ink-soft:#5B564C;
+    --brass:#C08A3E;
+    --brass-dark:#8C6226;
+    --clay:#B5533C;
+    --sage:#5C8368;
+    --muted:#9AA3B8;
+    --line-on-dark:#333D54;
+  }
+  *{box-sizing:border-box;}
+  body{
+    margin:0;
+    background:var(--bg);
+    color:var(--paper);
+    font-family:'Inter',sans-serif;
+    min-height:100vh;
+  }
+  .hidden{display:none !important;}
+
+  .wrap{max-width:1080px;margin:0 auto;padding:32px 20px 64px;}
+
+  #reg-screen{
+    min-height:100vh;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    padding:24px;
+  }
+  .reg-card{
+    background:var(--paper);
+    color:var(--ink);
+    width:100%;
+    max-width:460px;
+    border-radius:6px;
+    padding:40px 36px 32px;
+    position:relative;
+    box-shadow:0 30px 60px rgba(0,0,0,0.35);
+    opacity:0;
+    transform:translateY(14px);
+    animation:riseIn .55s ease forwards;
+  }
+  @keyframes riseIn{to{opacity:1;transform:translateY(0);}}
+  .reg-card::before{
+    content:"";
+    position:absolute;
+    top:22px;bottom:22px;left:46px;
+    width:1px;
+    background:var(--clay);
+    opacity:.35;
+  }
+  .brandmark{
+    font-family:'Fraunces',serif;
+    font-size:13px;
+    letter-spacing:.24em;
+    color:var(--brass-dark);
+    text-transform:uppercase;
+    margin:0 0 6px;
+  }
+  .reg-card h1{
+    font-family:'Fraunces',serif;
+    font-size:30px;
+    font-weight:600;
+    margin:0 0 6px;
+    line-height:1.15;
+  }
+  .reg-sub{
+    font-size:14px;
+    color:var(--ink-soft);
+    margin:0 0 28px;
+    line-height:1.5;
+  }
+  .field-row{display:flex;gap:12px;margin-bottom:14px;}
+  .field{flex:1;display:flex;flex-direction:column;gap:6px;}
+  .field label{
+    font-size:11px;
+    letter-spacing:.06em;
+    text-transform:uppercase;
+    color:var(--ink-soft);
+    font-weight:600;
+  }
+  .field input{
+    font-family:'Inter',sans-serif;
+    font-size:15px;
+    padding:10px 4px;
+    border:none;
+    border-bottom:1.5px solid var(--paper-line);
+    background:transparent;
+    color:var(--ink);
+    outline:none;
+    transition:border-color .2s;
+  }
+  .field input:focus{border-color:var(--brass);}
+  .field input.err{border-color:var(--clay);}
+  .phone-input-wrap{
+    display:flex;
+    align-items:center;
+    gap:6px;
+    border-bottom:1.5px solid var(--paper-line);
+    transition:border-color .2s;
+  }
+  .phone-input-wrap:focus-within{border-color:var(--brass);}
+  .phone-input-wrap.err{border-color:var(--clay);}
+  .phone-prefix{
+    font-family:'IBM Plex Mono',monospace;
+    font-size:15px;
+    font-weight:600;
+    color:var(--ink-soft);
+    padding:10px 0 10px 4px;
+    flex-shrink:0;
+    user-select:none;
+  }
+  .phone-input-wrap input{
+    border-bottom:none !important;
+    padding-left:0 !important;
+  }
+  .field textarea{
+    font-family:'Inter',sans-serif;
+    font-size:14px;
+    line-height:1.5;
+    padding:10px 4px;
+    border:none;
+    border-bottom:1.5px solid var(--paper-line);
+    background:transparent;
+    color:var(--ink);
+    outline:none;
+    resize:vertical;
+    min-height:60px;
+    transition:border-color .2s;
+  }
+  .field textarea:focus{border-color:var(--brass);}
+  .field textarea.err{border-color:var(--clay);}
+  .field textarea::placeholder{color:var(--ink-soft);opacity:.6;}
+  .errmsg{font-size:12px;color:var(--clay);min-height:16px;margin-top:-8px;margin-bottom:6px;}
+  .confirm-row{
+    display:flex;
+    align-items:flex-start;
+    gap:10px;
+    margin:18px 0 22px;
+    font-size:13px;
+    color:var(--ink-soft);
+    line-height:1.45;
+  }
+  .confirm-row input{margin-top:3px;accent-color:var(--brass-dark);}
+  .btn-primary{
+    width:100%;
+    padding:13px;
+    border:none;
+    border-radius:4px;
+    background:var(--ink);
+    color:var(--paper);
+    font-family:'Inter',sans-serif;
+    font-size:14px;
+    font-weight:600;
+    letter-spacing:.03em;
+    cursor:pointer;
+    transition:background .2s, transform .1s;
+  }
+  .btn-primary:hover{background:#3a3225;}
+  .btn-primary:active{transform:scale(.99);}
+  .reg-note{font-size:12px;color:var(--ink-soft);margin-top:14px;text-align:center;}
+
+  #dash-screen header.topbar{
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    flex-wrap:wrap;
+    gap:14px;
+    padding-bottom:20px;
+    border-bottom:1px solid var(--line-on-dark);
+    margin-bottom:28px;
+  }
+  .who{display:flex;align-items:center;gap:14px;}
+  .avatar{
+    width:46px;height:46px;border-radius:50%;
+    background:var(--brass);
+    color:#3A2A0F;
+    display:flex;align-items:center;justify-content:center;
+    font-family:'Fraunces',serif;font-weight:600;font-size:18px;
+    flex-shrink:0;
+  }
+  .who-info p{margin:0;}
+  .who-name{font-family:'Fraunces',serif;font-size:19px;font-weight:600;}
+  .who-meta{font-size:13px;color:var(--muted);margin-top:2px !important;}
+  .who-meta span{margin-right:14px;}
+  .who-problem{
+    font-family:'Fraunces',serif;
+    font-style:italic;
+    font-size:15px;
+    color:var(--paper);
+    background:var(--bg-2);
+    border-left:3px solid var(--clay);
+    border-radius:0;
+    padding:12px 16px;
+    margin:20px 0 24px;
+    line-height:1.5;
+  }
+  .who-problem::before{content:"“ ";color:var(--clay);}
+  .who-problem::after{content:" ”";color:var(--clay);}
+  .topbar-actions{display:flex;gap:8px;}
+  .btn-ghost{
+    background:transparent;
+    border:1px solid var(--line-on-dark);
+    color:var(--muted);
+    font-size:12.5px;
+    padding:8px 14px;
+    border-radius:4px;
+    cursor:pointer;
+    font-family:'Inter',sans-serif;
+    transition:border-color .2s, color .2s;
+  }
+  .btn-ghost:hover{border-color:var(--brass);color:var(--paper);}
+
+  .brandmark-dash{
+    font-family:'Fraunces',serif;
+    font-size:12px;
+    letter-spacing:.24em;
+    color:var(--brass);
+    text-transform:uppercase;
+    margin:0 0 22px;
+  }
+
+  .grid-main{
+    display:grid;
+    grid-template-columns:1fr;
+    gap:28px;
+  }
+
+  .panel-title{
+    font-family:'Fraunces',serif;
+    font-size:16px;
+    font-weight:600;
+    margin:0 0 4px;
+    display:flex;align-items:center;gap:8px;
+  }
+  .panel-title small{
+    font-family:'Inter',sans-serif;
+    font-weight:400;
+    font-size:12px;
+    color:var(--muted);
+  }
+
+  .notebook{
+    background:var(--paper);
+    color:var(--ink);
+    border-radius:6px;
+    padding:22px 24px 18px;
+  }
+  .notebook .panel-title{color:var(--ink);}
+  .plan-add{display:flex;gap:8px;margin:14px 0 6px;}
+  .plan-add input{
+    flex:1;
+    font-family:'Inter',sans-serif;
+    font-size:14px;
+    padding:9px 10px;
+    border:1.5px solid var(--paper-line);
+    border-radius:4px;
+    background:#fff;
+    color:var(--ink);
+    outline:none;
+  }
+  .plan-add input:focus{border-color:var(--brass);}
+  .plan-add button{
+    padding:9px 16px;
+    border:none;
+    border-radius:4px;
+    background:var(--brass-dark);
+    color:#fff;
+    font-size:13px;
+    font-weight:600;
+    cursor:pointer;
+  }
+  .plan-add button:hover{background:#734c1c;}
+  .plan-list{
+    margin:14px 0 0;
+    padding:0;
+  }
+  .block-section{
+    border:1px solid var(--paper-line);
+    border-radius:6px;
+    margin-bottom:10px;
+    overflow:hidden;
+    background:#fff;
+  }
+  .block-section.custom-section{border-style:dashed;}
+  .block-header{
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    gap:10px;
+    padding:12px 14px;
+    cursor:pointer;
+    background:#FBF4E4;
+    user-select:none;
+  }
+  .block-header:hover{background:#F5EAD1;}
+  .block-header-left{display:flex;align-items:center;gap:10px;min-width:0;}
+  .block-chevron{
+    flex-shrink:0;
+    font-size:11px;
+    color:var(--brass-dark);
+    transition:transform .2s;
+  }
+  .block-section.open .block-chevron{transform:rotate(90deg);}
+  .block-time{
+    font-family:'IBM Plex Mono',monospace;
+    font-weight:600;
+    font-size:13.5px;
+    color:var(--ink);
+    white-space:nowrap;
+  }
+  .block-label{font-size:12.5px;color:var(--ink-soft);}
+  .block-progress{
+    flex-shrink:0;
+    font-family:'IBM Plex Mono',monospace;
+    font-size:12px;
+    color:var(--brass-dark);
+    background:#fff;
+    border:1px solid var(--paper-line);
+    border-radius:20px;
+    padding:3px 10px;
+  }
+  .block-progress.complete{color:#fff;background:var(--sage);border-color:var(--sage);}
+  .block-body{
+    list-style:none;
+    margin:0;
+    padding:4px 14px 4px;
+  }
+  .block-body.collapsed{display:none;}
+  .block-body .empty-msg{padding:10px 2px;}
+  .plan-list li{
+    display:flex;
+    align-items:center;
+    gap:10px;
+    padding:11px 2px;
+    border-bottom:1px solid var(--paper-line);
+    font-size:14.5px;
+  }
+  .plan-list li:last-child{border-bottom:none;}
+  .plan-check{
+    width:18px;height:18px;flex-shrink:0;
+    border:1.5px solid var(--brass-dark);
+    border-radius:4px;
+    cursor:pointer;
+    display:flex;align-items:center;justify-content:center;
+    background:#fff;
+  }
+  .plan-check.done{background:var(--sage);border-color:var(--sage);}
+  .plan-check.done::after{content:"✓";color:#fff;font-size:12px;}
+  .plan-text{flex:1;word-break:break-word;}
+  .plan-text.done{text-decoration:line-through;color:var(--ink-soft);}
+  .plan-del{
+    background:none;border:none;color:var(--clay);
+    cursor:pointer;font-size:16px;opacity:.55;padding:2px 4px;
+    flex-shrink:0;
+  }
+  .plan-del:hover{opacity:1;}
+  .empty-msg{color:var(--ink-soft);font-size:13.5px;padding:14px 2px;}
+
+  .plan-explain-btn{
+    flex-shrink:0;
+    width:22px;height:22px;
+    border-radius:50%;
+    border:1.5px solid var(--brass-dark);
+    background:#fff;
+    color:var(--brass-dark);
+    font-family:'IBM Plex Mono',monospace;
+    font-size:12px;
+    font-weight:600;
+    cursor:pointer;
+    display:flex;align-items:center;justify-content:center;
+    transition:background .2s,color .2s;
+  }
+  .plan-explain-btn:hover{background:var(--brass-dark);color:#fff;}
+  .plan-explain-btn.loading{opacity:.5;cursor:wait;}
+  .plan-item-wrap{display:flex;flex-direction:column;width:100%;}
+  .plan-item-row{display:flex;align-items:center;gap:10px;width:100%;}
+  .plan-drag-handle{
+    flex-shrink:0;
+    width:16px;
+    text-align:center;
+    color:var(--ink-soft);
+    opacity:.45;
+    cursor:grab;
+    font-size:15px;
+    line-height:1;
+    user-select:none;
+    letter-spacing:-1px;
+  }
+  .plan-drag-handle:active{cursor:grabbing;}
+  .plan-item-wrap{transition:transform .15s;}
+  .plan-item-wrap.dragging{opacity:.4;}
+  .plan-item-wrap.drag-over-top .plan-item-row{border-top:2px solid var(--brass-dark);}
+  .plan-item-wrap.drag-over-bottom .plan-item-row{border-bottom:2px solid var(--brass-dark) !important;}
+  .plan-explain-box{
+    margin:8px 0 4px 28px;
+    padding:10px 14px;
+    background:#FBF4E4;
+    border-left:3px solid var(--brass);
+    border-radius:0 4px 4px 0;
+    font-size:13px;
+    line-height:1.55;
+    color:var(--ink);
+  }
+  .plan-explain-box.err{border-left-color:var(--clay);color:var(--ink-soft);}
+
+  .deadline-panel.needs-attention{
+    animation:pulseAttention 1.6s ease-in-out infinite;
+  }
+  @keyframes pulseAttention{
+    0%,100%{box-shadow:0 0 0 0 rgba(181,83,60,0);}
+    50%{box-shadow:0 0 0 4px rgba(181,83,60,.35);}
+  }
+  .deadline-required-note{
+    display:flex;
+    align-items:center;
+    gap:8px;
+    background:rgba(181,83,60,.15);
+    border:1px solid var(--clay);
+    color:#f3d9d2;
+    font-size:13px;
+    border-radius:6px;
+    padding:10px 14px;
+    margin-bottom:14px;
+  }
+
+  .btn-templates{
+    display:block;
+    background:none;
+    border:none;
+    color:var(--brass-dark);
+    font-size:13px;
+    font-weight:600;
+    text-decoration:underline;
+    text-underline-offset:3px;
+    cursor:pointer;
+    padding:4px 2px 0;
+    margin-bottom:6px;
+  }
+  .btn-templates:hover{color:#734c1c;}
+
+  .templates-box{
+    background:#fff;
+    border:1px solid var(--paper-line);
+    border-radius:8px;
+    padding:18px 20px 20px;
+    margin:8px 0 18px;
+  }
+  .templates-head{
+    display:flex;
+    align-items:flex-start;
+    justify-content:space-between;
+    gap:14px;
+    margin-bottom:6px;
+  }
+  .templates-head-text p{margin:0;}
+  .templates-title{
+    font-family:'Fraunces',serif;
+    font-weight:600;
+    font-size:16px;
+    color:var(--ink);
+  }
+  .templates-desc{
+    font-size:12.5px;
+    color:var(--ink-soft);
+    margin-top:4px !important;
+    line-height:1.45;
+  }
+  .templates-count{
+    flex-shrink:0;
+    font-family:'IBM Plex Mono',monospace;
+    font-size:11.5px;
+    color:var(--brass-dark);
+    background:#FBF4E4;
+    border:1px solid var(--paper-line);
+    border-radius:20px;
+    padding:5px 11px;
+    white-space:nowrap;
+  }
+  .ready-plan-list{
+    list-style:none;
+    margin:14px 0 4px;
+    padding:0;
+    max-height:340px;
+    overflow-y:auto;
+    border-top:1px solid var(--paper-line);
+  }
+  .ready-plan-list li{
+    display:flex;
+    align-items:flex-start;
+    gap:10px;
+    padding:10px 2px;
+    border-bottom:1px solid var(--paper-line);
+    font-size:14px;
+    line-height:1.45;
+    color:var(--ink);
+  }
+  .ready-plan-num{
+    flex-shrink:0;
+    width:22px;height:22px;
+    border-radius:50%;
+    background:var(--brass);
+    color:#3A2A0F;
+    font-family:'IBM Plex Mono',monospace;
+    font-size:11px;
+    font-weight:600;
+    display:flex;align-items:center;justify-content:center;
+    margin-top:1px;
+  }
+  .templates-actions{
+    display:flex;
+    gap:10px;
+    margin-top:16px;
+  }
+  .btn-accept-plan{
+    flex:1;
+    padding:11px;
+    border:none;
+    border-radius:4px;
+    background:var(--sage);
+    color:#fff;
+    font-family:'Inter',sans-serif;
+    font-size:13.5px;
+    font-weight:600;
+    cursor:pointer;
+    transition:background .2s;
+  }
+  .btn-accept-plan:hover{background:#4a6d54;}
+  .btn-accept-plan:disabled{background:#9fb5a6;cursor:default;}
+  .btn-decline-plan{
+    flex:1;
+    padding:11px;
+    border:1.5px solid var(--paper-line);
+    border-radius:4px;
+    background:transparent;
+    color:var(--ink-soft);
+    font-family:'Inter',sans-serif;
+    font-size:13.5px;
+    font-weight:600;
+    cursor:pointer;
+    transition:border-color .2s, color .2s;
+  }
+  .btn-decline-plan:hover{border-color:var(--clay);color:var(--clay);}
+  .templates-back{
+    display:flex;
+    align-items:center;
+    gap:6px;
+    background:none;
+    border:none;
+    color:var(--ink-soft);
+    font-size:13px;
+    font-weight:600;
+    cursor:pointer;
+    padding:2px 2px 12px;
+  }
+  .templates-back:hover{color:var(--ink);}
+  .accepted-note{
+    display:flex;
+    align-items:center;
+    gap:8px;
+    background:#EEF4F0;
+    border:1px solid #cfe0d4;
+    color:#3f6349;
+    font-size:13px;
+    border-radius:6px;
+    padding:10px 14px;
+    margin-top:14px;
+  }
+
+  .deadline-panel{
+    grid-column:1 / -1;
+    background:var(--bg-2);
+    border-radius:6px;
+    padding:22px 24px 26px;
+    margin-top:28px;
+  }
+  .deadline-opts{display:flex;gap:8px;flex-wrap:wrap;margin:14px 0 22px;}
+  .dl-opt{
+    padding:9px 16px;
+    border-radius:20px;
+    border:1px solid var(--line-on-dark);
+    background:transparent;
+    color:var(--muted);
+    font-size:13px;
+    font-weight:500;
+    cursor:pointer;
+    transition:all .2s;
+  }
+  .dl-opt.active{background:var(--clay);border-color:var(--clay);color:#fff;}
+  .dl-opt:hover:not(.active){border-color:var(--brass);color:var(--paper);}
+
+  .road-wrap{position:relative;padding-top:6px;}
+  .road-track{
+    position:relative;
+    height:6px;
+    border-radius:3px;
+    background:var(--line-on-dark);
+    overflow:visible;
+  }
+  .road-fill{
+    position:absolute;top:0;left:0;height:100%;
+    border-radius:3px;
+    background:linear-gradient(90deg,var(--brass),var(--clay));
+    transition:width .5s ease;
+  }
+  .road-marker{
+    position:absolute;
+    top:50%;
+    transform:translate(-50%,-50%);
+    width:20px;height:20px;
+    border-radius:50%;
+    background:var(--paper);
+    border:3px solid var(--clay);
+    transition:left .5s ease;
+  }
+  .road-stats{
+    display:flex;
+    justify-content:space-between;
+    margin-top:16px;
+    font-size:13px;
+    color:var(--muted);
+    flex-wrap:wrap;
+    gap:8px;
+  }
+  .road-stats b{
+    font-family:'IBM Plex Mono',monospace;
+    color:var(--paper);
+    font-weight:600;
+  }
+  .infinity-wrap{display:flex;align-items:center;gap:18px;flex-wrap:wrap;}
+  .infinity-loop{
+    width:64px;height:32px;
+    position:relative;
+    flex-shrink:0;
+  }
+  .infinity-loop svg{width:100%;height:100%;}
+  .infinity-loop path{
+    fill:none;
+    stroke:var(--brass);
+    stroke-width:5;
+    stroke-linecap:round;
+    stroke-dasharray:20 12;
+    animation:flow 2.6s linear infinite;
+  }
+  @keyframes flow{to{stroke-dashoffset:-64;}}
+  .infinity-text p{margin:0;font-size:13px;color:var(--muted);line-height:1.5;}
+  .infinity-text b{color:var(--paper);font-family:'IBM Plex Mono',monospace;}
+
+  .btn-execute{
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    gap:10px;
+    width:100%;
+    padding:22px;
+    margin-bottom:28px;
+    border:none;
+    border-radius:8px;
+    background:linear-gradient(120deg,var(--brass-dark),var(--brass));
+    color:#241708;
+    font-family:'Fraunces',serif;
+    font-size:20px;
+    font-weight:600;
+    letter-spacing:.01em;
+    cursor:pointer;
+    transition:transform .15s, box-shadow .2s;
+    box-shadow:0 10px 26px rgba(192,138,62,.18);
+  }
+  .btn-execute:hover{transform:translateY(-2px);box-shadow:0 14px 32px rgba(192,138,62,.28);}
+  .btn-execute:active{transform:translateY(0) scale(.99);}
+  .btn-execute .arrow{font-size:18px;}
+
+  .modal-overlay{
+    position:fixed;
+    inset:0;
+    background:rgba(10,12,18,.72);
+    display:flex;
+    align-items:flex-start;
+    justify-content:center;
+    padding:40px 16px;
+    overflow-y:auto;
+    z-index:100;
+  }
+  .modal-card{
+    background:var(--bg-2);
+    width:100%;
+    max-width:720px;
+    border-radius:10px;
+    padding:28px 28px 30px;
+    position:relative;
+    opacity:0;
+    transform:translateY(10px);
+    animation:riseIn .4s ease forwards;
+  }
+  .modal-close{
+    position:absolute;
+    top:18px;right:18px;
+    background:none;
+    border:none;
+    color:var(--muted);
+    font-size:20px;
+    cursor:pointer;
+    line-height:1;
+    padding:4px;
+  }
+  .modal-close:hover{color:var(--paper);}
+  .modal-brandmark{
+    font-family:'Fraunces',serif;
+    font-size:12px;
+    letter-spacing:.22em;
+    color:var(--brass);
+    text-transform:uppercase;
+    margin:0 0 18px;
+  }
+  .modal-who{display:flex;align-items:center;gap:14px;padding-bottom:18px;border-bottom:1px solid var(--line-on-dark);margin-bottom:20px;}
+  .cal-nav{display:flex;align-items:center;justify-content:space-between;margin-bottom:14px;}
+  .cal-nav-btn{
+    background:none;
+    border:1px solid var(--line-on-dark);
+    color:var(--paper);
+    width:30px;height:30px;
+    border-radius:4px;
+    cursor:pointer;
+    font-size:14px;
+  }
+  .cal-nav-btn:hover{border-color:var(--brass);color:var(--brass);}
+  .cal-month-label{
+    font-family:'Fraunces',serif;
+    font-size:16px;
+    font-weight:600;
+    text-transform:capitalize;
+  }
+  .cal-grid{
+    display:grid;
+    grid-template-columns:repeat(7,1fr);
+    gap:6px;
+  }
+  .cal-headcell{
+    text-align:center;
+    font-size:11px;
+    color:var(--muted);
+    padding-bottom:4px;
+  }
+  .cal-cell{
+    aspect-ratio:1;
+    border-radius:6px;
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+    justify-content:center;
+    gap:2px;
+    background:var(--bg);
+    border:1px solid var(--line-on-dark);
+    position:relative;
+  }
+  .cal-cell.empty-slot{background:transparent;border:none;}
+  .cal-cell.today{box-shadow:0 0 0 2px var(--paper) inset;}
+  .cal-cell .d-num{
+    font-family:'IBM Plex Mono',monospace;
+    font-size:10.5px;
+    color:var(--muted);
+    position:absolute;
+    top:4px;left:6px;
+  }
+  .cal-cell.tracked .d-num{color:rgba(255,255,255,.8);}
+  .cal-cell .d-pct{
+    font-family:'IBM Plex Mono',monospace;
+    font-weight:600;
+    font-size:13px;
+    color:#fff;
+  }
+  .cal-cell .d-frac{
+    font-family:'IBM Plex Mono',monospace;
+    font-size:9.5px;
+    color:rgba(255,255,255,.75);
+  }
+  .cal-legend{display:flex;gap:16px;flex-wrap:wrap;margin-top:16px;font-size:11.5px;color:var(--muted);}
+  .cal-legend span{display:inline-flex;align-items:center;gap:6px;}
+  .legend-swatch{width:12px;height:12px;border-radius:3px;display:inline-block;}
+  .tracker-stats{
+    display:grid;
+    grid-template-columns:repeat(3,1fr);
+    gap:12px;
+    margin-top:24px;
+    padding-top:20px;
+    border-top:1px solid var(--line-on-dark);
+  }
+  .stat-card{background:var(--bg);border-radius:6px;padding:14px 12px;text-align:center;}
+  .stat-card .stat-num{
+    font-family:'IBM Plex Mono',monospace;
+    font-size:22px;
+    font-weight:600;
+    color:var(--brass);
+  }
+  .stat-card .stat-label{font-size:11px;color:var(--muted);margin-top:4px;}
+
+  ::selection{background:var(--brass);color:#241F18;}
+
+  /* ===== Mobil qurilmalar uchun moslashuv ===== */
+  @media (max-width: 640px){
+    .wrap{padding:20px 14px 48px;}
+
+    .reg-card{padding:28px 20px 24px;max-width:100%;}
+    .reg-card h1{font-size:24px;}
+    .reg-card::before{left:38px;}
+    .field-row{flex-direction:column;gap:14px;margin-bottom:0;}
+    .field-row .field{max-width:100% !important;}
+
+    .who{width:100%;}
+    .who-name{font-size:17px;}
+    .topbar{flex-direction:column;align-items:flex-start;gap:16px;}
+    .topbar-actions{width:100%;}
+    .btn-ghost{flex:1;text-align:center;}
+
+    .btn-execute{font-size:17px;padding:16px;gap:6px;}
+
+    .plan-add{flex-direction:column;}
+    .plan-add button{width:100%;}
+
+    .templates-actions{flex-direction:column;}
+    .templates-head{flex-direction:column;}
+    .templates-count{align-self:flex-start;}
+
+    .block-header{flex-wrap:wrap;row-gap:6px;padding:10px 12px;}
+    .block-time{font-size:12.5px;}
+    .block-label{font-size:11px;}
+    .block-progress{font-size:11px;padding:2px 8px;}
+
+    .plan-item-row{flex-wrap:wrap;}
+    .plan-text{flex-basis:100%;order:1;padding-left:26px;}
+    .plan-drag-handle{order:0;}
+    .plan-check{order:0;}
+    .plan-explain-btn, .plan-del{order:2;}
+
+    .deadline-panel{padding:18px 16px 20px;}
+    .dl-opt{padding:8px 12px;font-size:12.5px;}
+    .road-stats{font-size:12px;}
+
+    .modal-overlay{padding:20px 10px;}
+    .modal-card{padding:20px 16px 22px;}
+    .modal-who{flex-wrap:wrap;}
+    .cal-grid{gap:4px;}
+    .cal-cell .d-pct{font-size:11px;}
+    .cal-cell .d-frac{font-size:8px;}
+    .cal-legend{font-size:10.5px;gap:10px;}
+
+    .tracker-stats{gap:8px;}
+    .stat-card{padding:10px 6px;}
+    .stat-card .stat-num{font-size:18px;}
+    .stat-card .stat-label{font-size:10px;}
+  }
+</style>
+</head>
+<body>
+
+<div id="reg-screen">
+  <div class="reg-card">
+    <p class="brandmark">Rejam</p>
+    <h1 id="reg-title">Rejalaringiz uchun joy</h1>
+    <p class="reg-sub">Ismingiz, yoshingiz va shaxsiy telefon raqamingizni kiriting — shundan so'ng o'zingizning reja daftaringiz ochiladi.</p>
+
+    <div class="field-row">
+      <div class="field">
+        <label for="f-name">Ism</label>
+        <input id="f-name" type="text" placeholder="Aziz" autocomplete="off">
+      </div>
+      <div class="field">
+        <label for="f-surname">Familiya</label>
+        <input id="f-surname" type="text" placeholder="Karimov" autocomplete="off">
+      </div>
+    </div>
+    <div class="errmsg" id="err-name"></div>
+
+    <div class="field-row">
+      <div class="field" style="max-width:110px;">
+        <label for="f-age">Yosh</label>
+        <input id="f-age" type="number" placeholder="24" min="7" max="100">
+      </div>
+      <div class="field">
+        <label for="f-phone">Telefon raqami</label>
+        <div class="phone-input-wrap">
+          <span class="phone-prefix">+998</span>
+          <input id="f-phone" type="tel" placeholder="90 123 45 67" inputmode="numeric" maxlength="9" autocomplete="off">
+        </div>
+      </div>
+    </div>
+    <div class="errmsg" id="err-fields"></div>
+
+    <div class="field" style="margin-bottom:6px;">
+      <label for="f-problem">Sizni qiynayotgan narsa</label>
+      <textarea id="f-problem" rows="3" placeholder="Masalan: Ertalab turolmayman, mashq qilolmayman, vaqt tartibim buzilgan..."></textarea>
+    </div>
+    <div class="errmsg" id="err-problem"></div>
+
+    <label class="confirm-row">
+      <input type="checkbox" id="f-confirm">
+      <span>Bu — mening shaxsiy telefon raqamim va bu ma'lumotlar to'g'ri ekanini tasdiqlayman.</span>
+    </label>
+
+    <button class="btn-primary" id="btn-register">Boshlash</button>
+    <p class="reg-note">Ma'lumotlaringiz faqat shu qurilmada, sizga tegishli holda saqlanadi.</p>
+  </div>
+</div>
+
+<div id="dash-screen" class="hidden">
+  <div class="wrap">
+    <p class="brandmark-dash">Rejam · shaxsiy reja daftari</p>
+    <header class="topbar">
+      <div class="who">
+        <div class="avatar" id="avatar-letter">A</div>
+        <div class="who-info">
+          <p class="who-name" id="who-name">—</p>
+          <p class="who-meta" id="who-meta">—</p>
+        </div>
+      </div>
+      <div class="topbar-actions">
+        <button class="btn-ghost" id="btn-edit">Ma'lumotni tahrirlash</button>
+        <button class="btn-ghost" id="btn-reset">Hisobni tozalash</button>
+      </div>
+    </header>
+
+    <p class="who-problem" id="who-problem"></p>
+
+    <button class="btn-execute" id="btn-open-tracker">
+      <span>Rejalarni amalga oshirish</span><span class="arrow">→</span>
+    </button>
+
+    <div class="grid-main">
+      <section class="notebook">
+        <p class="panel-title">Rejalarim</p>
+        <div class="plan-add">
+          <input type="text" id="plan-input" placeholder="O'z rejangizni yozing">
+          <button id="plan-add-btn">Qo'shish</button>
+        </div>
+        <button class="btn-templates" id="btn-templates-toggle">Reja qila olmayapsizmi? Tayyor rejalardan tanlang</button>
+        <div class="templates-box hidden" id="templates-box"></div>
+        <div class="plan-list" id="plan-list"></div>
+      </section>
+
+      <section class="deadline-panel" id="deadline-panel">
+        <p class="panel-title">Haqiqiy muddat <small>natijaga qachon chiqasiz?</small></p>
+        <div class="deadline-required-note hidden" id="deadline-required-note">⏳ Bu — majburiy qadam. Natijani qachon ko'rishni xohlaysiz? Muddatni tanlang, aks holda rejangiz kuzatilmaydi.</div>
+        <div class="deadline-opts" id="deadline-opts"></div>
+        <div id="deadline-finite">
+          <div class="road-wrap">
+            <div class="road-track">
+              <div class="road-fill" id="road-fill"></div>
+              <div class="road-marker" id="road-marker"></div>
+            </div>
+          </div>
+          <div class="road-stats">
+            <span>Boshlangan kun: <b id="dl-start">—</b></span>
+            <span>O'tgan: <b id="dl-elapsed">0</b> kun</span>
+            <span id="dl-remaining-wrap">Qoldi: <b id="dl-remaining">—</b> kun</span>
+          </div>
+        </div>
+        <div id="deadline-infinite" class="hidden">
+          <div class="infinity-wrap">
+            <div class="infinity-loop">
+              <svg viewBox="0 0 64 32"><path d="M16,16 C16,7 26,7 32,16 C38,25 48,25 48,16 C48,7 38,7 32,16 C26,25 16,25 16,16 Z"/></svg>
+            </div>
+            <div class="infinity-text">
+              <p>Siz <b>davomiy</b> rejimni tanladingiz — bu tizimni doimiy, cheksiz muddatga ishlatasiz.</p>
+              <p style="margin-top:6px;">Boshlaganingizga: <b id="dl-inf-days">0</b> kun bo'ldi.</p>
+            </div>
+          </div>
+        </div>
+      </section>
+    </div>
+  </div>
+</div>
+
+<div id="tracker-overlay" class="modal-overlay hidden">
+  <div class="modal-card">
+    <button class="modal-close" id="tracker-close" aria-label="Yopish">✕</button>
+    <p class="modal-brandmark">Rejalarni amalga oshirish</p>
+
+    <div class="modal-who">
+      <div class="avatar" id="t-avatar-letter">F</div>
+      <div class="who-info">
+        <p class="who-name" id="t-who-name">—</p>
+        <p class="who-meta" id="t-who-meta">—</p>
+      </div>
+    </div>
+
+    <div class="cal-nav">
+      <button class="cal-nav-btn" id="cal-prev">‹</button>
+      <p class="cal-month-label" id="cal-month-label">—</p>
+      <button class="cal-nav-btn" id="cal-next">›</button>
+    </div>
+    <div class="cal-grid" id="cal-grid"></div>
+
+    <div class="cal-legend">
+      <span><i class="legend-swatch" style="background:#B5533C;"></i>past % (kam bajarilgan)</span>
+      <span><i class="legend-swatch" style="background:#C08A3E;"></i>o'rtacha % </span>
+      <span><i class="legend-swatch" style="background:#5C8368;"></i>100% bajarilgan</span>
+      <span><i class="legend-swatch" style="background:var(--bg);border:1px solid var(--line-on-dark);"></i>kuzatilmagan kun</span>
+    </div>
+
+    <div class="tracker-stats">
+      <div class="stat-card">
+        <div class="stat-num" id="stat-today">0%</div>
+        <div class="stat-label">Bugungi bajarilish</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-num" id="stat-avg">0%</div>
+        <div class="stat-label">O'rtacha bajarilish</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-num" id="stat-perfect">0</div>
+        <div class="stat-label">100% bajarilgan kunlar</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+const STORAGE_KEY = 'rejam-data';
+const DAYS = ['Dushanba','Seshanba','Chorshanba','Payshanba','Juma','Shanba','Yakshanba'];
+const DAY_SHORT = ['Du','Se','Ch','Pa','Ju','Sh','Ya'];
+const DEADLINES = [
+  {id:'1oy', label:'1 oyda', days:30},
+  {id:'3oy', label:'3 oyda', days:90},
+  {id:'6oy', label:'6 oyda', days:180},
+  {id:'1yil', label:'1 yilda', days:365},
+  {id:'davomiy', label:'Davomiy', days:null}
+];
+
+let state = {
+  profile: null,
+  plans: [],
+  schedule: [],
+  deadline: null,
+  history: {}
+};
+let editingProfile = false;
+let calCursor = new Date();
+
+function todayStr(){ return new Date().toISOString().slice(0,10); }
+function daysBetween(a,b){
+  const d1 = new Date(a+'T00:00:00');
+  const d2 = new Date(b+'T00:00:00');
+  return Math.round((d2-d1)/86400000);
+}
+function fmtDate(s){
+  const d = new Date(s+'T00:00:00');
+  return d.toLocaleDateString('uz-UZ', {day:'2-digit', month:'2-digit', year:'numeric'});
+}
+
+async function loadState(){
+  try{
+    const res = await window.storage.get(STORAGE_KEY, false);
+    if(res && res.value){
+      state = JSON.parse(res.value);
+      if(!state.history) state.history = {};
+    }
+  }catch(e){
+    console.log('Saqlangan ma\'lumot topilmadi, yangi hisob boshlanadi.', e);
+  }
+}
+function updateTodayHistory(){
+  if(!state.profile) return;
+  if(!state.history) state.history = {};
+  const total = state.plans.length;
+  const done = state.plans.filter(p=>p.done).length;
+  state.history[todayStr()] = {total, done};
+}
+async function saveState(){
+  updateTodayHistory();
+  try{
+    await window.storage.set(STORAGE_KEY, JSON.stringify(state), false);
+  }catch(e){
+    console.error('Saqlashda xatolik:', e);
+  }
+}
+
+function validatePhone(v){
+  const cleaned = v.replace(/[\s\-()]/g,'');
+  return /^\d{9}$/.test(cleaned);
+}
+
+function initRegForm(){
+  if(editingProfile && state.profile){
+    document.getElementById('reg-title').textContent = "Ma'lumotlaringizni yangilang";
+    document.getElementById('f-name').value = state.profile.name;
+    document.getElementById('f-surname').value = state.profile.surname;
+    document.getElementById('f-age').value = state.profile.age;
+    document.getElementById('f-phone').value = (state.profile.phone || '').replace(/^\+998/,'');
+    document.getElementById('f-problem').value = state.profile.problem || '';
+    document.getElementById('f-confirm').checked = true;
+  } else {
+    document.getElementById('reg-title').textContent = "Rejalaringiz uchun joy";
+  }
+  document.getElementById('reg-screen').classList.remove('hidden');
+  document.getElementById('dash-screen').classList.add('hidden');
+}
+
+document.getElementById('f-phone').addEventListener('input', (e)=>{
+  e.target.value = e.target.value.replace(/\D/g,'').slice(0,9);
+});
+
+document.getElementById('btn-register').addEventListener('click', async ()=>{
+  const name = document.getElementById('f-name').value.trim();
+  const surname = document.getElementById('f-surname').value.trim();
+  const age = document.getElementById('f-age').value.trim();
+  const phone = document.getElementById('f-phone').value.trim();
+  const problem = document.getElementById('f-problem').value.trim();
+  const confirm = document.getElementById('f-confirm').checked;
+
+  const errName = document.getElementById('err-name');
+  const errFields = document.getElementById('err-fields');
+  const errProblem = document.getElementById('err-problem');
+  errName.textContent = ''; errFields.textContent = ''; errProblem.textContent = '';
+  let ok = true;
+
+  document.getElementById('f-name').classList.remove('err');
+  document.getElementById('f-surname').classList.remove('err');
+  document.getElementById('f-age').classList.remove('err');
+  document.getElementById('f-phone').classList.remove('err');
+  document.querySelector('.phone-input-wrap').classList.remove('err');
+  document.getElementById('f-problem').classList.remove('err');
+
+  if(!name || !surname){
+    errName.textContent = "Ism va familiyani to'liq kiriting.";
+    if(!name) document.getElementById('f-name').classList.add('err');
+    if(!surname) document.getElementById('f-surname').classList.add('err');
+    ok = false;
+  }
+  const ageNum = parseInt(age,10);
+  if(!age || isNaN(ageNum) || ageNum < 7 || ageNum > 100){
+    errFields.textContent = "Yoshni to'g'ri kiriting (7-100 oralig'ida).";
+    document.getElementById('f-age').classList.add('err');
+    ok = false;
+  } else if(!validatePhone(phone)){
+    errFields.textContent = "Telefon raqamni to'liq, 9 ta raqam qilib kiriting (masalan 90 123 45 67).";
+    document.querySelector('.phone-input-wrap').classList.add('err');
+    ok = false;
+  } else if(!confirm){
+    errFields.textContent = "Bu sizning shaxsiy raqamingiz ekanini tasdiqlang.";
+    ok = false;
+  }
+  if(!problem){
+    errProblem.textContent = "Sizni qiynayotgan narsani qisqacha yozing.";
+    document.getElementById('f-problem').classList.add('err');
+    ok = false;
+  }
+  if(!ok) return;
+
+  state.profile = {name, surname, age:ageNum, phone: '+998'+phone.replace(/[\s\-()]/g,''), problem};
+  await saveState();
+  editingProfile = false;
+  showDashboard();
+});
+
+document.getElementById('btn-edit').addEventListener('click', ()=>{
+  editingProfile = true;
+  initRegForm();
+});
+
+document.getElementById('btn-reset').addEventListener('click', async ()=>{
+  if(!confirm("Barcha ma'lumotlar (rejalar, jadval, muddat) butunlay o'chiriladi. Davom etasizmi?")) return;
+  state = {profile:null, plans:[], schedule:[], deadline:null, history:{}};
+  await saveState();
+  editingProfile = false;
+  initRegForm();
+});
+
+let openBlockKey = 0;
+
+function renderPlans(){
+  const container = document.getElementById('plan-list');
+  container.innerHTML = '';
+
+  if(state.plans.length === 0){
+    container.innerHTML = '<p class="empty-msg">Hali reja qo\'shilmagan. Birinchi rejangizni yozing.</p>';
+    return;
+  }
+
+  const hasBlockItems = state.plans.some(p => p.block === 0 || p.block === 1 || p.block === 2 || p.block === 3);
+  const customItems = state.plans.filter(p => !(p.block === 0 || p.block === 1 || p.block === 2 || p.block === 3));
+
+  if(!hasBlockItems){
+    // oddiy, choraklarga bo'linmagan ro'yxat (faqat o'z rejalarini yozganlar uchun)
+    const ul = document.createElement('ul');
+    ul.style.listStyle = 'none';
+    ul.style.margin = '0';
+    ul.style.padding = '0';
+    ul.dataset.block = 'custom';
+    container.appendChild(ul);
+    renderPlanItemsInto(ul, state.plans);
+    wireDragAndDrop(ul, null);
+    return;
+  }
+
+  // "Boshqa rejalar" — foydalanuvchi qo'shgan, hech qaysi choraga tegishli bo'lmagan bandlar
+  if(customItems.length){
+    const sec = document.createElement('div');
+    sec.className = 'block-section custom-section open';
+    sec.innerHTML = `
+      <div class="block-header" style="cursor:default;">
+        <div class="block-header-left">
+          <span class="block-time">Boshqa rejalar</span>
+          <span class="block-label">o'zingiz qo'shgan, choraklarga bog'lanmagan</span>
+        </div>
+      </div>
+      <ul class="block-body" data-block="custom"></ul>
+    `;
+    container.appendChild(sec);
+    const ul = sec.querySelector('.block-body');
+    renderPlanItemsInto(ul, customItems);
+    wireDragAndDrop(ul, null);
+  }
+
+  // Kunning 4 choragi
+  if(openBlockKey === null || openBlockKey === undefined){
+    openBlockKey = 0;
+  }
+  BLOCKS.forEach(b=>{
+    const items = state.plans.filter(p=>p.block===b.key);
+    const done = items.filter(p=>p.done).length;
+    const total = items.length;
+    const isOpen = openBlockKey === b.key;
+
+    const sec = document.createElement('div');
+    sec.className = 'block-section' + (isOpen ? ' open' : '');
+    sec.innerHTML = `
+      <div class="block-header" data-block="${b.key}">
+        <div class="block-header-left">
+          <span class="block-chevron">▶</span>
+          <span class="block-time">${b.time}</span>
+          <span class="block-label">${b.label}</span>
+        </div>
+        <span class="block-progress ${total>0 && done===total ? 'complete':''}">${total ? done+'/'+total : "bo'sh"}</span>
+      </div>
+      <ul class="block-body ${isOpen ? '' : 'collapsed'}" data-block="${b.key}"></ul>
+    `;
+    container.appendChild(sec);
+
+    const ul = sec.querySelector('.block-body');
+    if(items.length === 0){
+      ul.innerHTML = '<p class="empty-msg">Bu chorak uchun band yo\'q.</p>';
+    } else {
+      renderPlanItemsInto(ul, items);
+    }
+    wireDragAndDrop(ul, b.key);
+
+    sec.querySelector('.block-header').addEventListener('click', ()=>{
+      openBlockKey = isOpen ? null : b.key;
+      renderPlans();
+    });
+  });
+}
+
+function renderPlanItemsInto(ul, items){
+  items.forEach(p=>{
+    const li = document.createElement('li');
+    li.style.display = 'block';
+    li.style.border = 'none';
+    li.style.padding = '0';
+    li.className = 'plan-item-wrap';
+    li.draggable = true;
+    li.dataset.id = p.id;
+    li.innerHTML = `
+      <div class="plan-item-row" style="padding:11px 2px;border-bottom:1px solid var(--paper-line);">
+          <span class="plan-drag-handle" title="Sudrab joyini o'zgartiring">⠿</span>
+          <div class="plan-check ${p.done?'done':''}" data-id="${p.id}"></div>
+          <span class="plan-text ${p.done?'done':''}">${escapeHtml(p.text)}</span>
+          <button class="plan-explain-btn" data-id="${p.id}" title="Bu vazifa nima ekanini tushuntirib ber">?</button>
+          <button class="plan-del" data-id="${p.id}" aria-label="O'chirish">✕</button>
+        </div>
+        <div class="plan-explain-slot" data-slot="${p.id}"></div>
+    `;
+    ul.appendChild(li);
+  });
+  ul.querySelectorAll('.plan-check').forEach(el=>{
+    el.addEventListener('click', async ()=>{
+      const id = el.dataset.id;
+      const plan = state.plans.find(x=>x.id===id);
+      plan.done = !plan.done;
+      await saveState();
+      renderPlans();
+    });
+  });
+  ul.querySelectorAll('.plan-del').forEach(el=>{
+    el.addEventListener('click', async ()=>{
+      state.plans = state.plans.filter(x=>x.id!==el.dataset.id);
+      await saveState();
+      renderPlans();
+    });
+  });
+  ul.querySelectorAll('.plan-explain-btn').forEach(el=>{
+    el.addEventListener('click', ()=> explainPlanItem(el.dataset.id));
+  });
+}
+
+let dragSourceId = null;
+function wireDragAndDrop(ul, blockKey){
+  const items = ul.querySelectorAll('.plan-item-wrap');
+
+  ul.addEventListener('dragover', (e)=> e.preventDefault());
+  ul.addEventListener('drop', async (e)=>{
+    e.preventDefault();
+    if(e.target !== ul) return; // ichki li o'z drop hodisasini boshqaradi
+    if(!dragSourceId) return;
+    const moved = state.plans.find(p=>p.id===dragSourceId);
+    if(!moved) return;
+    moved.block = (blockKey===null ? undefined : blockKey);
+    dragSourceId = null;
+    await saveState();
+    renderPlans();
+  });
+
+  items.forEach(item=>{
+    item.addEventListener('dragstart', ()=>{
+      dragSourceId = item.dataset.id;
+      item.classList.add('dragging');
+    });
+    item.addEventListener('dragend', ()=>{
+      item.classList.remove('dragging');
+      items.forEach(i=>i.classList.remove('drag-over-top','drag-over-bottom'));
+    });
+    item.addEventListener('dragover', (e)=>{
+      e.preventDefault();
+      e.stopPropagation();
+      if(item.dataset.id === dragSourceId) return;
+      const rect = item.getBoundingClientRect();
+      const isTopHalf = (e.clientY - rect.top) < rect.height/2;
+      items.forEach(i=>i.classList.remove('drag-over-top','drag-over-bottom'));
+      item.classList.add(isTopHalf ? 'drag-over-top' : 'drag-over-bottom');
+    });
+    item.addEventListener('drop', async (e)=>{
+      e.preventDefault();
+      e.stopPropagation();
+      const targetId = item.dataset.id;
+      items.forEach(i=>i.classList.remove('drag-over-top','drag-over-bottom'));
+      if(!dragSourceId || dragSourceId === targetId) return;
+
+      const rect = item.getBoundingClientRect();
+      const isTopHalf = (e.clientY - rect.top) < rect.height/2;
+
+      const fromIdx = state.plans.findIndex(p=>p.id===dragSourceId);
+      let toIdx = state.plans.findIndex(p=>p.id===targetId);
+      if(fromIdx === -1 || toIdx === -1) return;
+
+      const [moved] = state.plans.splice(fromIdx,1);
+      moved.block = (blockKey===null ? undefined : blockKey);
+      toIdx = state.plans.findIndex(p=>p.id===targetId);
+      const insertAt = isTopHalf ? toIdx : toIdx+1;
+      state.plans.splice(insertAt,0,moved);
+
+      dragSourceId = null;
+      await saveState();
+      renderPlans();
+    });
+  });
+}
+
+async function explainPlanItem(id){
+  const plan = state.plans.find(x=>x.id===id);
+  if(!plan) return;
+  const slot = document.querySelector(`.plan-explain-slot[data-slot="${id}"]`);
+  const btn = document.querySelector(`.plan-explain-btn[data-id="${id}"]`);
+  if(!slot) return;
+
+  // toggle off if already open
+  if(slot.dataset.open === '1'){
+    slot.innerHTML = '';
+    slot.dataset.open = '0';
+    return;
+  }
+
+  const ready = getReadyExplanation(plan.text);
+  if(ready){
+    slot.innerHTML = `<div class="plan-explain-box">${escapeHtml(ready)}</div>`;
+    slot.dataset.open = '1';
+    return;
+  }
+
+  slot.innerHTML = '<div class="plan-explain-box">Tushuntirilmoqda...</div>';
+  slot.dataset.open = '1';
+  if(btn) btn.classList.add('loading');
+
+  try{
+    const response = await fetch("https://api.anthropic.com/v1/messages", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        model: "claude-sonnet-4-6",
+        max_tokens: 300,
+        messages: [
+          { role: "user", content:
+            `O'zbek tilida javob ber. Foydalanuvchining shaxsiy reja daftarida quyidagi vazifa yozilgan: "${plan.text}".
+Shu vazifaning FAQAT foydali tomonini, 2-3 gapda, sodda, iliq va quloqqa yoqadigan (motivatsion) tilda tushuntirib ber — nega bu foydali va uni bajarish nima beradi. Agar vazifada tushunarsiz atama yoki chet so'z bo'lsa, o'sha so'zni ham sodda tilda izohlab ber. Diniy yoki siyosiy mavzularda hech qanday da'vat yoki keng izoh berma — faqat neytral va qisqa bo'l. Faqat tushuntirish matnini yoz, boshqa hech narsa qo'shma (sarlavha shart emas).`
+          }
+        ]
+      })
+    });
+    const data = await response.json();
+    const textBlock = (data.content || []).find(b=>b.type==='text');
+    const explanation = textBlock ? textBlock.text.trim() : "Tushuntirish topilmadi.";
+    slot.innerHTML = `<div class="plan-explain-box">${escapeHtml(explanation)}</div>`;
+  }catch(e){
+    console.error('Tushuntirish olishda xatolik:', e);
+    slot.innerHTML = `<div class="plan-explain-box err">Tushuntirishni olishda xatolik yuz berdi. Birozdan so'ng qayta urinib ko'ring.</div>`;
+  }finally{
+    if(btn) btn.classList.remove('loading');
+  }
+}
+function escapeHtml(s){
+  const d = document.createElement('div');
+  d.textContent = s;
+  return d.innerHTML;
+}
+document.getElementById('plan-add-btn').addEventListener('click', addPlan);
+document.getElementById('plan-input').addEventListener('keydown', e=>{ if(e.key==='Enter') addPlan(); });
+async function addPlan(){
+  const input = document.getElementById('plan-input');
+  const text = input.value.trim();
+  if(!text) return;
+  state.plans.push({id: 'p'+Date.now(), text, done:false});
+  input.value = '';
+  await saveState();
+  renderPlans();
+}
+
+/* ---- Tayyor kunlik reja (bitta to'liq kunlik dastur) ---- */
+const READY_DAILY_PLAN = [
+  "Ertalab soat 3:00 da turish",
+  "Namoz o'qish",
+  "Yugurish",
+  "Boshdan-oyoq yengil mashq qilish",
+  "Turnikka tortilish",
+  "Ajimaniya mashqi",
+  "Blanka mashqi",
+  "Kitob o'qish",
+  "Choy ichish",
+  "Uy yumushlarida yordam berish",
+  "Uy yumushlari tugagach dars tayyorlash yoki fan darslardan uy ishini qilish",
+  "Darslar tugagach ovqatlanish",
+  "Ovqatlanib bo'lgach uxlash yoki ChatGPT bilan til o'rganish",
+  "Soat 17:00 da yana yugurish",
+  "Boshdan-oyoq yengil mashq qilish",
+  "Turnikka tortilish",
+  "Ajimaniya mashqi",
+  "Blanka mashqi",
+  "Kechki ovqatlanish",
+  "Soat 21:00 da uxlashga tayyorgarlik: telefonni uzoqroqqa qo'ying, kompyuter bo'lsa uni ham o'chiring",
+  "Agar uyqu kelmasa — kitob o'qing, bu uyquni tezlashtiradi. Kitobni xohlaganingizcha o'qing: xohlasangiz tushunib, xohlasangiz shunchaki o'qing — baribir uyqu keladi"
+];
+
+/* Kun 4 choraklarga bo'lingan — har bir tayyor band shu choraklardan biriga tegishli */
+const BLOCKS = [
+  {key:0, time:"3:00 – 8:00",  label:"Ertalabki chorak"},
+  {key:1, time:"9:00 – 12:00", label:"Kunduzgi birinchi chorak"},
+  {key:2, time:"13:00 – 17:00",label:"Tushdan keyingi chorak"},
+  {key:3, time:"17:00 – 21:00",label:"Kechki chorak"}
+];
+const READY_DAILY_PLAN_BLOCKS = [0,0,0,0,0,0,0,0,0, 1,1, 2,2, 3,3,3,3,3,3,3,3];
+
+let templatesView = 'closed'; // 'closed' | 'preview' | 'accepted'
+
+const READY_PLAN_EXPLANATIONS = {
+  "Ertalab soat 3:00 da turish": "Hamma uxlab yotgan paytda uyg'onish sizga hech kim xalaqit bermaydigan, faqat o'zingizga tegishli sokin vaqt beradi. Aynan shu tinch soatlarda miya eng tiniq ishlaydi va kun uchun kayfiyat shu yerda belgilanadi.",
+  "Namoz o'qish": "Kunni tartibga solib turadigan qisqa tinim va o'zingiz bilan yolg'iz qoladigan vaqt.",
+  "Yugurish": "Yurak-qon tomir tizimini mustahkamlaydi, energiya beradi va kayfiyatni darrov ko'taradi — kun boshida badanni 'uyg'otishning' eng oson yo'li.",
+  "Boshdan-oyoq yengil mashq qilish": "Tanani qotib qolishdan saqlaydi, qon aylanishini yaxshilaydi va butun kun davomida tetiklik his qilishga yordam beradi.",
+  "Turnikka tortilish": "Qo'l, yelka va orqa mushaklarini kuchaytiradi, umurtqa pog'onasiga yaxshi ta'sir qiladi — kichik harakat, katta natija.",
+  "Ajimaniya mashqi": "Qorin mushaklarini mustahkamlaydi va tana tutilishini (osankani) yaxshilaydi, kundalik charchoqqa chidamliligingizni oshiradi.",
+  "Blanka mashqi": "Butun tananing markaziy mushaklarini bir vaqtda ishga soladi — kam vaqt sarflab, ko'p foyda beradigan mashqlardan biri.",
+  "Kitob o'qish": "Diqqatni jamlashni o'rgatadi, so'z boyligini oshiradi va miyani yangi fikrlar bilan boyitadi — har kuni ozgina o'qish uzoq muddatda katta farq qiladi.",
+  "Choy ichish": "Tanani suyultiradi va qisqa tanaffus sifatida keyingi ishga tayyorlanib olishga yordam beradi.",
+  "Uy yumushlarida yordam berish": "Atrofdagi muhitni tartibli tutish ichki tartibni ham mustahkamlaydi, oila bilan aloqani yaxshilaydi va mas'uliyat hissini oshiradi.",
+  "Uy yumushlari tugagach dars tayyorlash yoki fan darslardan uy ishini qilish": "Aniq vaqtga ajratilgan o'qish charchoqni kamaytiradi va bilimni yaxshiroq esda saqlab qolishga yordam beradi, chunki miya oldindan 'endi o'qish vaqti' deb sozlanadi.",
+  "Darslar tugagach ovqatlanish": "Kun yarmida to'g'ri ovqatlanish energiyani tiklaydi va qolgan kunni bardam o'tkazishga yordam beradi.",
+  "Ovqatlanib bo'lgach uxlash yoki ChatGPT bilan til o'rganish": "Ovqatdan keyingi qisqa dam tanaga tiklanish uchun vaqt beradi, xohlasa esa shu vaqtni yangi til o'rganishga yo'naltirib, foydali mashg'ulotga aylantirish mumkin.",
+  "Soat 17:00 da yana yugurish": "Kunning ikkinchi yarmidagi charchoqni yengillashtiradi va kechga tetik kayfiyatda kirishga yordam beradi.",
+  "Kechki ovqatlanish": "Kun davomida sarflangan energiyani tiklaydi va tanani tunga tayyorlaydi.",
+  "Soat 21:00 da uxlashga tayyorgarlik: telefonni uzoqroqqa qo'ying, kompyuter bo'lsa uni ham o'chiring": "Ekranlardan uzoqlashish miyaga 'uyqu vaqti keldi' signalini beradi va uyquga tezroq, sifatliroq ketishga yordam beradi.",
+  "Agar uyqu kelmasa — kitob o'qing, bu uyquni tezlashtiradi. Kitobni xohlaganingizcha o'qing: xohlasangiz tushunib, xohlasangiz shunchaki o'qing — baribir uyqu keladi": "Ekran o'rniga kitobga murojaat qilish ko'zni charchatmaydi va telefon bilan vaqtni behuda sarflashning oldini oladi — shu bilan birga bilim ham ortadi."
+};
+
+function getReadyExplanation(text){
+  return READY_PLAN_EXPLANATIONS[text] || null;
+}
+
+function renderTemplatesBox(){
+  const box = document.getElementById('templates-box');
+  const existingTexts = state.plans.map(p=>p.text);
+  const alreadyAllAdded = READY_DAILY_PLAN.every(i=>existingTexts.includes(i));
+
+  if(templatesView === 'accepted' || alreadyAllAdded){
+    box.innerHTML = `
+      <div class="templates-head">
+        <div class="templates-head-text">
+          <p class="templates-title">Tayyor kunlik reja</p>
+          <p class="templates-desc">Bu reja rejalaringiz ro'yxatiga qo'shildi. Istalgan bandni "Rejalarim" ro'yxatidan tahrirlashingiz yoki o'chirishingiz mumkin.</p>
+        </div>
+      </div>
+      <div class="accepted-note">✓ Reja muvaffaqiyatli qo'shildi</div>
+      <button class="templates-back" id="tpl-back">‹ Ortga</button>
+    `;
+    document.getElementById('tpl-back').addEventListener('click', ()=>{
+      templatesView = 'closed';
+      box.classList.add('hidden');
+    });
+    return;
+  }
+
+  // preview
+  box.innerHTML = `
+    <div class="templates-head">
+      <div class="templates-head-text">
+        <p class="templates-title">Tayyor kunlik reja</p>
+        <p class="templates-desc">O'zingiz reja tuza olmasangiz, mana shu tayyor kunlik dasturni ko'rib chiqing. Yoqsa — "Ha, olaman" tugmasini bosing, barcha bandlar avtomatik "Rejalarim" ro'yxatingizga qo'shiladi.</p>
+      </div>
+      <span class="templates-count">${READY_DAILY_PLAN.length} ta band</span>
+    </div>
+    <ul class="ready-plan-list">
+      ${READY_DAILY_PLAN.map((item,i)=>`
+        <li><span class="ready-plan-num">${i+1}</span><span>${escapeHtml(item)}</span></li>
+      `).join('')}
+    </ul>
+    <div class="templates-actions">
+      <button class="btn-accept-plan" id="tpl-accept">Ha, olaman</button>
+      <button class="btn-decline-plan" id="tpl-decline">Yo'q, xohlamayman</button>
+    </div>
+  `;
+  document.getElementById('tpl-accept').addEventListener('click', async ()=>{
+    const existing = state.plans.map(p=>p.text);
+    READY_DAILY_PLAN.forEach((text,i)=>{
+      if(!existing.includes(text)){
+        state.plans.push({id:'p'+Date.now()+Math.random().toString(16).slice(2,6), text, done:false, block:READY_DAILY_PLAN_BLOCKS[i]});
+      }
+    });
+    await saveState();
+    renderPlans();
+    templatesView = 'accepted';
+    renderTemplatesBox();
+  });
+  document.getElementById('tpl-decline').addEventListener('click', ()=>{
+    templatesView = 'closed';
+    box.classList.add('hidden');
+  });
+}
+
+document.getElementById('btn-templates-toggle').addEventListener('click', ()=>{
+  const box = document.getElementById('templates-box');
+  const willShow = box.classList.contains('hidden');
+  if(willShow){
+    const existingTexts = state.plans.map(p=>p.text);
+    templatesView = READY_DAILY_PLAN.every(i=>existingTexts.includes(i)) ? 'accepted' : 'preview';
+    renderTemplatesBox();
+    box.classList.remove('hidden');
+  } else {
+    box.classList.add('hidden');
+  }
+});
+
+function renderDeadlineOpts(){
+  const wrap = document.getElementById('deadline-opts');
+  wrap.innerHTML = '';
+  DEADLINES.forEach(d=>{
+    const btn = document.createElement('button');
+    btn.className = 'dl-opt' + (state.deadline && state.deadline.type===d.id ? ' active' : '');
+    btn.textContent = d.label;
+    btn.addEventListener('click', async ()=>{
+      state.deadline = { type: d.id, start: (state.deadline && state.deadline.start) || todayStr() };
+      await saveState();
+      renderDeadlineOpts();
+      renderDeadlineBody();
+      updateDeadlineAttention();
+    });
+    wrap.appendChild(btn);
+  });
+}
+function updateDeadlineAttention(){
+  const panel = document.getElementById('deadline-panel');
+  const note = document.getElementById('deadline-required-note');
+  if(!panel || !note) return;
+  if(!state.deadline){
+    panel.classList.add('needs-attention');
+    note.classList.remove('hidden');
+  } else {
+    panel.classList.remove('needs-attention');
+    note.classList.add('hidden');
+  }
+}
+function renderDeadlineBody(){
+  const finiteBox = document.getElementById('deadline-finite');
+  const infBox = document.getElementById('deadline-infinite');
+  if(!state.deadline){
+    finiteBox.classList.remove('hidden');
+    infBox.classList.add('hidden');
+    document.getElementById('road-fill').style.width = '0%';
+    document.getElementById('road-marker').style.left = '0%';
+    document.getElementById('dl-start').textContent = '—';
+    document.getElementById('dl-elapsed').textContent = '0';
+    document.getElementById('dl-remaining').textContent = '—';
+    return;
+  }
+  const conf = DEADLINES.find(d=>d.id===state.deadline.type);
+  const elapsed = Math.max(0, daysBetween(state.deadline.start, todayStr()));
+
+  if(conf.id === 'davomiy'){
+    finiteBox.classList.add('hidden');
+    infBox.classList.remove('hidden');
+    document.getElementById('dl-inf-days').textContent = elapsed;
+  } else {
+    finiteBox.classList.remove('hidden');
+    infBox.classList.add('hidden');
+    const total = conf.days;
+    const pct = Math.min(100, (elapsed/total)*100);
+    document.getElementById('road-fill').style.width = pct+'%';
+    document.getElementById('road-marker').style.left = pct+'%';
+    document.getElementById('dl-start').textContent = fmtDate(state.deadline.start);
+    document.getElementById('dl-elapsed').textContent = elapsed;
+    const remaining = total - elapsed;
+    document.getElementById('dl-remaining-wrap').innerHTML = remaining > 0
+      ? `Qoldi: <b id="dl-remaining">${remaining}</b> kun`
+      : `<b style="color:var(--clay);">Muddat tugadi</b>`;
+  }
+}
+
+function renderProfile(){
+  const p = state.profile;
+  document.getElementById('avatar-letter').textContent = p.name.charAt(0).toUpperCase();
+  document.getElementById('who-name').textContent = `${p.name} ${p.surname}`;
+  document.getElementById('who-meta').innerHTML = `<span>${p.age} yosh</span><span>${p.phone}</span>`;
+  const probEl = document.getElementById('who-problem');
+  if(p.problem){
+    probEl.textContent = p.problem;
+    probEl.classList.remove('hidden');
+  } else {
+    probEl.classList.add('hidden');
+  }
+}
+
+function showDashboard(){
+  document.getElementById('reg-screen').classList.add('hidden');
+  document.getElementById('dash-screen').classList.remove('hidden');
+  renderProfile();
+  renderPlans();
+  renderDeadlineOpts();
+  renderDeadlineBody();
+  updateDeadlineAttention();
+}
+
+const MONTH_NAMES = ['Yanvar','Fevral','Mart','Aprel','May','Iyun','Iyul','Avgust','Sentabr','Oktabr','Noyabr','Dekabr'];
+
+function hexToRgb(hex){
+  const n = parseInt(hex.slice(1),16);
+  return [(n>>16)&255,(n>>8)&255,n&255];
+}
+function lerp(a,b,t){ return Math.round(a+(b-a)*t); }
+function colorForPercent(pct){
+  const clay = hexToRgb('#B5533C');
+  const brass = hexToRgb('#C08A3E');
+  const sage = hexToRgb('#5C8368');
+  let c1, c2, t;
+  if(pct<=50){ c1=clay; c2=brass; t=pct/50; }
+  else { c1=brass; c2=sage; t=(pct-50)/50; }
+  const r = lerp(c1[0],c2[0],t), g = lerp(c1[1],c2[1],t), b = lerp(c1[2],c2[2],t);
+  return `rgb(${r},${g},${b})`;
+}
+
+function dateKey(y,m,d){
+  return `${y}-${String(m+1).padStart(2,'0')}-${String(d).padStart(2,'0')}`;
+}
+
+function renderTrackerProfile(){
+  const p = state.profile;
+  document.getElementById('t-avatar-letter').textContent = p.name.charAt(0).toUpperCase();
+  document.getElementById('t-who-name').textContent = `${p.name} ${p.surname}`;
+  document.getElementById('t-who-meta').innerHTML = `<span>${p.age} yosh</span> &nbsp; <span>${p.phone}</span>`;
+}
+
+function renderCalendar(){
+  const y = calCursor.getFullYear();
+  const m = calCursor.getMonth();
+  document.getElementById('cal-month-label').textContent = `${MONTH_NAMES[m]} ${y}`;
+
+  const grid = document.getElementById('cal-grid');
+  grid.innerHTML = '';
+  DAY_SHORT.forEach(d=>{
+    const h = document.createElement('div');
+    h.className = 'cal-headcell';
+    h.textContent = d;
+    grid.appendChild(h);
+  });
+
+  const firstDay = new Date(y,m,1);
+  let leadingBlanks = firstDay.getDay() === 0 ? 6 : firstDay.getDay()-1;
+  const daysInMonth = new Date(y,m+1,0).getDate();
+  const today = todayStr();
+
+  for(let i=0;i<leadingBlanks;i++){
+    const blank = document.createElement('div');
+    blank.className = 'cal-cell empty-slot';
+    grid.appendChild(blank);
+  }
+
+  for(let d=1; d<=daysInMonth; d++){
+    const key = dateKey(y,m,d);
+    const entry = state.history ? state.history[key] : null;
+    const cell = document.createElement('div');
+    cell.className = 'cal-cell';
+    if(key === today) cell.classList.add('today');
+
+    if(entry && entry.total > 0){
+      const pct = Math.round((entry.done/entry.total)*100);
+      cell.classList.add('tracked');
+      cell.style.background = colorForPercent(pct);
+      cell.style.borderColor = 'transparent';
+      cell.innerHTML = `<span class="d-num">${d}</span><span class="d-pct">${pct}%</span><span class="d-frac">${entry.done}/${entry.total}</span>`;
+    } else {
+      cell.innerHTML = `<span class="d-num">${d}</span>`;
+    }
+    grid.appendChild(cell);
+  }
+}
+
+function renderTrackerStats(){
+  const todayEntry = state.history ? state.history[todayStr()] : null;
+  const todayPct = (todayEntry && todayEntry.total>0) ? Math.round((todayEntry.done/todayEntry.total)*100) : 0;
+  document.getElementById('stat-today').textContent = todayPct+'%';
+
+  const entries = Object.values(state.history || {}).filter(e=>e.total>0);
+  if(entries.length){
+    const avg = Math.round(entries.reduce((s,e)=>s+(e.done/e.total*100),0)/entries.length);
+    document.getElementById('stat-avg').textContent = avg+'%';
+  } else {
+    document.getElementById('stat-avg').textContent = '0%';
+  }
+  const perfectCount = entries.filter(e=>e.done===e.total).length;
+  document.getElementById('stat-perfect').textContent = perfectCount;
+}
+
+function openTracker(){
+  updateTodayHistory();
+  calCursor = new Date();
+  renderTrackerProfile();
+  renderCalendar();
+  renderTrackerStats();
+  document.getElementById('tracker-overlay').classList.remove('hidden');
+}
+function closeTracker(){
+  document.getElementById('tracker-overlay').classList.add('hidden');
+}
+
+document.getElementById('btn-open-tracker').addEventListener('click', ()=>{
+  if(!state.deadline){
+    updateDeadlineAttention();
+    document.getElementById('deadline-panel').scrollIntoView({behavior:'smooth', block:'center'});
+    alert("Iltimos, avval natijani qachon ko'rishni xohlaganingizni tanlang — bu majburiy qadam. Muddatni tanlamasangiz, rejangiz kuzatilmaydi.");
+    return;
+  }
+  openTracker();
+});
+document.getElementById('tracker-close').addEventListener('click', closeTracker);
+document.getElementById('tracker-overlay').addEventListener('click', (e)=>{
+  if(e.target.id === 'tracker-overlay') closeTracker();
+});
+document.getElementById('cal-prev').addEventListener('click', ()=>{
+  calCursor = new Date(calCursor.getFullYear(), calCursor.getMonth()-1, 1);
+  renderCalendar();
+});
+document.getElementById('cal-next').addEventListener('click', ()=>{
+  calCursor = new Date(calCursor.getFullYear(), calCursor.getMonth()+1, 1);
+  renderCalendar();
+});
+
+(async function init(){
+  await loadState();
+  if(state.profile){
+    showDashboard();
+  } else {
+    initRegForm();
+  }
+})();
+</script>
+</body>
+</html>

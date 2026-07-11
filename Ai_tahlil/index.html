@@ -1,0 +1,329 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SKANER — sahifa tahlilchisi</title>
+<link rel="preconnect" href="https://kunlik-reja-intizom.vercel.app/" crossorigin>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@500;700;800&family=Inter:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#0F2027;
+    --bg-2:#173139;
+    --card:#EDEAE0;
+    --card-line:#DCD6C4;
+    --ink:#1B2420;
+    --ink-soft:#5A6058;
+    --teal:#3E8E8C;
+    --teal-dark:#2A6664;
+    --amber:#D9A441;
+    --coral:#C1573B;
+    --muted:#8FA5A3;
+    --line-on-dark:#2A464C;
+  }
+  *{box-sizing:border-box;}
+  body{margin:0;background:var(--bg);color:#EDEAE0;font-family:'Inter',sans-serif;min-height:100vh;}
+  .wrap{max-width:820px;margin:0 auto;padding:48px 20px 70px;}
+
+  .eyebrow{
+    font-family:'IBM Plex Mono',monospace;font-size:11px;letter-spacing:.28em;text-transform:uppercase;
+    color:var(--teal);margin:0 0 10px;
+  }
+  h1{
+    font-family:'Manrope',sans-serif;font-size:34px;font-weight:800;margin:0 0 10px;line-height:1.15;
+    letter-spacing:-.01em;
+  }
+  .subtitle{font-size:14.5px;color:var(--muted);margin:0 0 32px;line-height:1.6;max-width:560px;}
+
+  .input-row{display:flex;gap:10px;margin-bottom:8px;}
+  .url-input{
+    flex:1;font-family:'IBM Plex Mono',monospace;font-size:14px;padding:15px 16px;border-radius:6px;
+    border:1.5px solid var(--line-on-dark);background:var(--bg-2);color:#EDEAE0;outline:none;
+    transition:border-color .2s;
+  }
+  .url-input::placeholder{color:var(--muted);}
+  .url-input:focus{border-color:var(--teal);}
+  .url-input.err{border-color:var(--coral);}
+  .btn-scan{
+    padding:0 26px;border:none;border-radius:6px;background:var(--teal);color:#0F2027;
+    font-family:'Manrope',sans-serif;font-weight:700;font-size:14.5px;cursor:pointer;
+    transition:background .2s, transform .1s;white-space:nowrap;
+  }
+  .btn-scan:hover{background:#4FA5A3;}
+  .btn-scan:active{transform:scale(.98);}
+  .btn-scan:disabled{background:var(--line-on-dark);color:var(--muted);cursor:wait;}
+  .errmsg{font-size:12.5px;color:var(--coral);min-height:18px;margin-bottom:20px;}
+
+  .scan-box{
+    position:relative;border:1.5px solid var(--line-on-dark);border-radius:8px;overflow:hidden;
+    background:var(--bg-2);padding:26px 20px;margin-bottom:28px;display:none;
+  }
+  .scan-box.active{display:block;}
+  .scan-browser{
+    border:1px solid var(--line-on-dark);border-radius:6px;padding:14px;position:relative;overflow:hidden;
+  }
+  .scan-dots{display:flex;gap:5px;margin-bottom:12px;}
+  .scan-dots span{width:8px;height:8px;border-radius:50%;background:var(--line-on-dark);}
+  .scan-lines{display:flex;flex-direction:column;gap:8px;}
+  .scan-lines div{height:8px;border-radius:3px;background:var(--line-on-dark);}
+  .scan-lines div:nth-child(1){width:70%;}
+  .scan-lines div:nth-child(2){width:95%;}
+  .scan-lines div:nth-child(3){width:55%;}
+  .scan-lines div:nth-child(4){width:85%;}
+  .scan-sweep{
+    position:absolute;top:0;left:0;width:100%;height:3px;
+    background:linear-gradient(90deg, transparent, var(--teal), transparent);
+    animation:sweep 1.6s linear infinite;
+  }
+  @keyframes sweep{0%{top:0;}100%{top:100%;}}
+  .scan-status{
+    font-family:'IBM Plex Mono',monospace;font-size:12.5px;color:var(--teal);margin-top:14px;text-align:center;
+  }
+
+  .result-card{
+    background:var(--card);color:var(--ink);border-radius:8px;padding:30px 28px;margin-bottom:22px;
+    box-shadow:0 20px 50px rgba(0,0,0,.3);
+  }
+  .result-url{
+    font-family:'IBM Plex Mono',monospace;font-size:12px;color:var(--teal-dark);word-break:break-all;
+    margin:0 0 6px;
+  }
+  .result-title{font-family:'Manrope',sans-serif;font-size:21px;font-weight:800;margin:0 0 18px;line-height:1.3;}
+  .result-section{margin-bottom:16px;}
+  .result-section:last-child{margin-bottom:0;}
+  .result-label{
+    font-family:'IBM Plex Mono',monospace;font-size:10.5px;letter-spacing:.1em;text-transform:uppercase;
+    color:var(--ink-soft);margin:0 0 6px;
+  }
+  .result-text{font-size:14.5px;line-height:1.65;margin:0;}
+  .result-text ul{margin:4px 0 0;padding-left:18px;}
+  .result-text li{margin-bottom:4px;}
+
+  .error-card{
+    background:rgba(193,87,59,.12);border:1px solid var(--coral);border-radius:8px;padding:20px 22px;
+    margin-bottom:22px;font-size:14px;line-height:1.55;
+  }
+
+  .history-title{
+    font-family:'IBM Plex Mono',monospace;font-size:11px;letter-spacing:.15em;text-transform:uppercase;
+    color:var(--muted);margin:36px 0 12px;
+  }
+  .history-list{list-style:none;margin:0;padding:0;}
+  .history-item{
+    display:flex;justify-content:space-between;align-items:center;gap:12px;
+    padding:12px 14px;border:1px solid var(--line-on-dark);border-radius:6px;margin-bottom:8px;
+    cursor:pointer;transition:border-color .2s, background .2s;
+  }
+  .history-item:hover{border-color:var(--teal);background:var(--bg-2);}
+  .history-item-url{
+    font-family:'IBM Plex Mono',monospace;font-size:12px;color:var(--muted);white-space:nowrap;
+    overflow:hidden;text-overflow:ellipsis;flex:1;
+  }
+  .history-item-date{font-size:11px;color:var(--muted);flex-shrink:0;}
+  .history-empty{font-size:13px;color:var(--muted);}
+
+  ::selection{background:var(--teal);color:#0F2027;}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <p class="eyebrow">Skaner</p>
+  <h1>Havolani tashlang, tahlilini oling</h1>
+  <p class="subtitle">Istalgan vebsahifa havolasini kiriting — mazmunini o'qib, o'zbek tilida qisqacha va tushunarli tahlil qilib beramiz.</p>
+
+  <div class="input-row">
+    <input type="text" id="url-input" class="url-input" placeholder="https://misol.com/sahifa">
+    <button class="btn-scan" id="btn-scan">Tahlil qilish</button>
+  </div>
+  <div class="errmsg" id="err-url"></div>
+
+  <div class="scan-box" id="scan-box">
+    <div class="scan-browser">
+      <div class="scan-dots"><span></span><span></span><span></span></div>
+      <div class="scan-lines"><div></div><div></div><div></div><div></div></div>
+      <div class="scan-sweep"></div>
+    </div>
+    <p class="scan-status" id="scan-status">Sahifa yuklanmoqda...</p>
+  </div>
+
+  <div id="result-area"></div>
+
+  <p class="history-title">Oldingi tahlillar</p>
+  <ul class="history-list" id="history-list"></ul>
+</div>
+
+<script>
+const HISTORY_KEY = 'skaner-history';
+let history = [];
+
+function escapeHtml(s){
+  const d = document.createElement('div'); d.textContent = s; return d.innerHTML;
+}
+function normalizeUrl(v){
+  v = v.trim();
+  if(!v) return null;
+  if(!/^https?:\/\//i.test(v)) v = 'https://' + v;
+  try{ new URL(v); return v; }catch(e){ return null; }
+}
+function fmtNow(){
+  return new Date().toLocaleString('uz-UZ', {day:'2-digit', month:'2-digit', year:'numeric', hour:'2-digit', minute:'2-digit'});
+}
+
+async function loadHistory(){
+  try{
+    const res = await window.storage.get(HISTORY_KEY, false);
+    history = (res && res.value) ? JSON.parse(res.value) : [];
+  }catch(e){ history = []; }
+}
+async function saveHistory(){
+  try{
+    await window.storage.set(HISTORY_KEY, JSON.stringify(history.slice(0,30)), false);
+  }catch(e){ console.error(e); }
+}
+function renderHistory(){
+  const list = document.getElementById('history-list');
+  if(history.length === 0){
+    list.innerHTML = '<p class="history-empty">Hali hech qanday havola tahlil qilinmagan.</p>';
+    return;
+  }
+  list.innerHTML = history.map((h,i)=>`
+    <li class="history-item" data-idx="${i}">
+      <span class="history-item-url">${escapeHtml(h.url)}</span>
+      <span class="history-item-date">${escapeHtml(h.date)}</span>
+    </li>
+  `).join('');
+  list.querySelectorAll('.history-item').forEach(el=>{
+    el.addEventListener('click', ()=>{
+      const item = history[parseInt(el.dataset.idx,10)];
+      if(item) renderResult(item);
+    });
+  });
+}
+
+function setScanState(on, statusText){
+  document.getElementById('scan-box').classList.toggle('active', on);
+  if(statusText) document.getElementById('scan-status').textContent = statusText;
+}
+
+async function analyzeUrl(){
+  const input = document.getElementById('url-input');
+  const err = document.getElementById('err-url');
+  const btn = document.getElementById('btn-scan');
+  err.textContent = '';
+  input.classList.remove('err');
+
+  const url = normalizeUrl(input.value);
+  if(!url){
+    err.textContent = "Iltimos, to'g'ri havola kiriting (masalan: https://misol.com).";
+    input.classList.add('err');
+    return;
+  }
+
+  document.getElementById('result-area').innerHTML = '';
+  btn.disabled = true;
+  setScanState(true, "Sahifa yuklanmoqda...");
+
+  try{
+    const readerResp = await fetch('https://r.jina.ai/' + url);
+    if(!readerResp.ok){
+      throw new Error('reader-http-'+readerResp.status);
+    }
+    let pageText = await readerResp.text();
+    if(!pageText || pageText.trim().length < 20){
+      throw new Error('empty-content');
+    }
+    pageText = pageText.slice(0, 14000);
+
+    setScanState(true, "AI tahlil qilmoqda...");
+
+    const aiResp = await fetch('https://api.anthropic.com/v1/messages', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        model: 'claude-sonnet-4-6',
+        max_tokens: 900,
+        messages: [
+          { role: 'user', content:
+            `Quyida bir vebsahifadan olingan matn berilgan. Shu matn asosida O'ZBEK TILIDA tahlil yoz.
+Javobni albatta quyidagi qat'iy JSON formatida ber, boshqa hech narsa qo'shma (izoh, backtick yoki markdown belgilarisiz, faqat toza JSON):
+{"title": "sahifaning qisqa sarlavhasi", "summary": "2-3 gaplik umumiy mazmun", "key_points": ["asosiy fikr 1", "asosiy fikr 2", "asosiy fikr 3"], "verdict": "1 gaplik umumiy xulosa yoki tavsiya"}
+
+Vebsahifa matni:
+"""
+${pageText}
+"""`
+          }
+        ]
+      })
+    });
+    const aiData = await aiResp.json();
+    const textBlock = (aiData.content || []).find(b=>b.type==='text');
+    let raw = textBlock ? textBlock.text.trim() : '';
+    raw = raw.replace(/^```json/i,'').replace(/^```/,'').replace(/```$/,'').trim();
+
+    let parsed;
+    try{ parsed = JSON.parse(raw); }
+    catch(e){ parsed = { title: url, summary: raw.slice(0,600) || "Tahlil qilib bo'lmadi.", key_points: [], verdict: "" }; }
+
+    const item = {
+      url, date: fmtNow(),
+      title: parsed.title || url,
+      summary: parsed.summary || '',
+      key_points: Array.isArray(parsed.key_points) ? parsed.key_points : [],
+      verdict: parsed.verdict || ''
+    };
+
+    history.unshift(item);
+    await saveHistory();
+    renderHistory();
+    renderResult(item);
+
+  }catch(e){
+    console.error('Tahlilda xatolik:', e);
+    document.getElementById('result-area').innerHTML = `
+      <div class="error-card">
+        Bu sahifani o'qib yoki tahlil qilib bo'lmadi. Sabablari: havola noto'g'ri bo'lishi, sahifa yopiq/himoyalangan bo'lishi
+        yoki xizmat vaqtincha ishlamayotgani mumkin. Boshqa havola bilan urinib ko'ring.
+      </div>
+    `;
+  }finally{
+    btn.disabled = false;
+    setScanState(false);
+  }
+}
+
+function renderResult(item){
+  document.getElementById('result-area').innerHTML = `
+    <div class="result-card">
+      <p class="result-url">${escapeHtml(item.url)}</p>
+      <p class="result-title">${escapeHtml(item.title)}</p>
+      <div class="result-section">
+        <p class="result-label">Qisqacha mazmun</p>
+        <p class="result-text">${escapeHtml(item.summary)}</p>
+      </div>
+      ${item.key_points.length ? `
+      <div class="result-section">
+        <p class="result-label">Asosiy fikrlar</p>
+        <p class="result-text"><ul>${item.key_points.map(k=>`<li>${escapeHtml(k)}</li>`).join('')}</ul></p>
+      </div>` : ''}
+      ${item.verdict ? `
+      <div class="result-section">
+        <p class="result-label">Xulosa</p>
+        <p class="result-text">${escapeHtml(item.verdict)}</p>
+      </div>` : ''}
+    </div>
+  `;
+  document.getElementById('url-input').value = item.url;
+}
+
+document.getElementById('btn-scan').addEventListener('click', analyzeUrl);
+document.getElementById('url-input').addEventListener('keydown', e=>{ if(e.key==='Enter') analyzeUrl(); });
+
+(async function init(){
+  await loadHistory();
+  renderHistory();
+})();
+</script>
+</body>
+</html>
